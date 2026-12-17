@@ -1,0 +1,248 @@
+:root {
+  --bg: #101418;
+  --surface: #1b2128;
+  --text: #e8ecef;
+  --muted: #8a96a3;
+  --in-tune: #3ccf7a;
+  --off: #f2a33a;
+  --error: #ef5f5f;
+  font-family: system-ui, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+/* Pantalla completa: afinador arriba, piano roll ocupando el resto, botón abajo. */
+.app {
+  box-sizing: border-box;
+  height: 100vh;
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 1rem;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Afinador compacto ---------- */
+
+.tuner {
+  --accent: var(--muted);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 0.9rem 1.25rem;
+  display: grid;
+  /* Columnas y filas de tamaño fijo: así la altura del afinador no cambia
+     cuando cambian los textos (y el piano roll de abajo no salta).
+     minmax(0, 1fr) permite que una columna sea más angosta que su texto,
+     para que el texto largo se corte con "…" en vez de ensanchar la columna. */
+  grid-template-columns: 8.5rem minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 28px 1.1rem 1.75rem auto;
+  grid-template-areas:
+    'note meter meter'
+    'note scale scale'
+    'hz   cents status'
+    'level level level';
+  column-gap: 1.25rem;
+  row-gap: 0.25rem;
+  align-items: center;
+}
+
+.tuner[data-status='in-tune'] { --accent: var(--in-tune); }
+.tuner[data-status='sharp'],
+.tuner[data-status='flat'] { --accent: var(--off); }
+.tuner[data-status='error'] { --accent: var(--error); }
+
+.tuner__note {
+  grid-area: note;
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  color: var(--accent);
+  transition: color 0.15s;
+}
+
+.tuner__hz {
+  grid-area: hz;
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner__meter {
+  grid-area: meter;
+  position: relative;
+  height: 28px;
+  background: #252d36;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tuner__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--in-tune) 22%, transparent);
+}
+
+.tuner__center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--muted);
+}
+
+.tuner__needle {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 4px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: left 0.08s linear, background 0.15s;
+}
+
+.tuner[data-status='idle'] .tuner__needle,
+.tuner[data-status='listening'] .tuner__needle,
+.tuner[data-status='error'] .tuner__needle {
+  opacity: 0.25;
+}
+
+.tuner__scale {
+  grid-area: scale;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.tuner__cents {
+  grid-area: cents;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner__status {
+  grid-area: status;
+  text-align: right;
+  /* Siempre en una sola línea: si no cabe, se corta con "…" */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.tuner[data-status='idle'] .tuner__status,
+.tuner[data-status='listening'] .tuner__status,
+.tuner[data-status='error'] .tuner__status {
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* Un error sí se muestra completo (es raro y hay que poder leerlo). */
+.tuner[data-status='error'] {
+  grid-template-rows: 28px 1.1rem auto auto;
+}
+
+.tuner[data-status='error'] .tuner__status {
+  white-space: normal;
+}
+
+.tuner__cents {
+  white-space: nowrap;
+}
+
+/* Medidor de nivel del micrófono */
+
+.tuner__level {
+  grid-area: level;
+  display: grid;
+  grid-template-columns: auto 3fr 2fr;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tuner__level-bar {
+  position: relative;
+  height: 8px;
+  background: #252d36;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tuner__level-fill {
+  height: 100%;
+  width: 0;
+  background: var(--muted);
+}
+
+.tuner__level-fill.is-above {
+  background: var(--in-tune);
+}
+
+.tuner__level-threshold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+}
+
+.tuner__level-hint {
+  color: var(--off);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Piano roll ---------- */
+
+.roll {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+/* ---------- Botón ---------- */
+
+button {
+  justify-self: center;
+  padding: 0.7rem 2.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--text);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
