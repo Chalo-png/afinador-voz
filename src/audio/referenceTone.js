@@ -23,7 +23,7 @@
 
 export const DEFAULT_TONE_DURATION_S = 2;
 
-const SAMPLE_DIR = '/samples/piano/';
+const SAMPLE_DIR = 'samples/piano/'; // relativa: funciona en web y en Electron
 const TARGET_PEAK = 0.6; // volumen máximo al que normalizamos cada grabación (de 1)
 
 // midi: la nota de la grabación. cents: desvío medido (positivo = alta).

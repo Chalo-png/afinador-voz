@@ -17,12 +17,19 @@ export const DEFAULT_BUFFER_SIZE = 2048;
  * Debe llamarse desde un clic del usuario: los navegadores no dejan iniciar
  * audio sin una interacción previa (política de autoplay).
  *
- * @returns {Promise<{ sampleRate: number, bufferSize: number,
+ * @param {{ bufferSize?: number, deviceId?: string }} options
+ *   deviceId: micrófono a usar (de listMicrophones). Vacío = el predeterminado
+ *   del sistema. Si ese micrófono ya no está conectado, se lanza un error
+ *   'OverconstrainedError' o 'NotFoundError'.
+ * @returns {Promise<{ sampleRate: number, bufferSize: number, label: string,
  *   readSamples: () => Float32Array, stop: () => Promise<void> }>}
  */
-export async function startMicrophone({ bufferSize = DEFAULT_BUFFER_SIZE } = {}) {
+export async function startMicrophone({ bufferSize = DEFAULT_BUFFER_SIZE, deviceId = '' } = {}) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
+      // "exact": ese micrófono y ningún otro. Sin deviceId, el navegador usa
+      // el predeterminado de Windows.
+      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
       // Estos filtros están pensados para videollamadas: recortan y deforman la
       // voz, y eso empeora la detección de tono. Los apagamos.
       echoCancellation: false,
@@ -46,6 +53,8 @@ export async function startMicrophone({ bufferSize = DEFAULT_BUFFER_SIZE } = {})
   return {
     sampleRate: audioContext.sampleRate,
     bufferSize: analyser.fftSize,
+    /** Nombre del micrófono que realmente se está usando. */
+    label: stream.getAudioTracks()[0]?.label ?? '',
 
     /** Copia las últimas muestras de la onda en el buffer y lo devuelve. */
     readSamples() {
@@ -59,4 +68,21 @@ export async function startMicrophone({ bufferSize = DEFAULT_BUFFER_SIZE } = {})
       await audioContext.close();
     },
   };
+}
+
+/**
+ * Lista los micrófonos conectados.
+ * Ojo: por privacidad, el navegador entrega los nombres ("label") vacíos hasta
+ * que el usuario da permiso de micrófono al menos una vez.
+ *
+ * @returns {Promise<MediaDeviceInfo[]>}
+ */
+export async function listMicrophones() {
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  return devices.filter((device) => device.kind === 'audioinput');
+}
+
+/** Avisa cuando se conecta o desconecta un dispositivo de audio. */
+export function onMicrophonesChanged(callback) {
+  navigator.mediaDevices.addEventListener('devicechange', callback);
 }

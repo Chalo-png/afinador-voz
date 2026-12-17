@@ -2,7 +2,7 @@
 // No contiene lógica propia; solo orquesta las piezas.
 
 import './styles.css';
-import { startMicrophone } from './audio/microphone.js';
+import { startMicrophone, listMicrophones, onMicrophonesChanged } from './audio/microphone.js';
 import {
   createPitchDetector,
   createPitchSmoother,
@@ -20,6 +20,7 @@ import {
 import { createPitchHistory } from './music/pitchHistory.js';
 import { createTunerView } from './ui/tunerView.js';
 import { createPitchRollView } from './ui/pitchRollView.js';
+import { createMicrophoneSelect } from './ui/microphoneSelect.js';
 
 // Si dejas de cantar, mantenemos la última nota en pantalla un momento para
 // que no parpadee entre sílabas o respiraciones cortas.
@@ -52,6 +53,31 @@ let frameId = null;
 
 let detectionPausedUntil = 0;
 
+// Micrófono elegido. localStorage guarda datos simples en el navegador (o en
+// la app de escritorio) y sobreviven al cerrarla: así recordamos la elección.
+// '' = el predeterminado de Windows.
+const MIC_STORAGE_KEY = 'canto.microphoneId';
+let selectedMicId = localStorage.getItem(MIC_STORAGE_KEY) ?? '';
+
+const micSelect = createMicrophoneSelect(document.querySelector('#mic-select'), {
+  onChange: async (deviceId) => {
+    selectedMicId = deviceId;
+    localStorage.setItem(MIC_STORAGE_KEY, deviceId);
+    // Si ya estaba escuchando, cambiamos de micrófono al tiro.
+    if (microphone) {
+      await stop();
+      await start();
+    }
+  },
+});
+
+async function refreshMicrophones() {
+  micSelect.setDevices(await listMicrophones(), selectedMicId);
+}
+
+refreshMicrophones();
+onMicrophonesChanged(refreshMicrophones);
+
 function playReference(midi) {
   roll.setTarget(midi);
   const seconds = tone.play(midiToFrequency(midi));
@@ -63,13 +89,18 @@ function playReference(midi) {
 
 async function start() {
   toggleButton.disabled = true;
+  micSelect.setDisabled(true);
   try {
-    microphone = await startMicrophone();
+    microphone = await openSelectedMicrophone();
   } catch (error) {
     view.showError(describeMicError(error));
     toggleButton.disabled = false;
+    micSelect.setDisabled(false);
     return;
   }
+  micSelect.setDisabled(false);
+  // Con el permiso ya dado, el navegador entrega los nombres reales.
+  await refreshMicrophones();
 
   const detector = createPitchDetector(microphone.bufferSize, microphone.sampleRate);
   const smoother = createPitchSmoother();
@@ -125,6 +156,22 @@ async function stop() {
   toggleButton.textContent = 'Empezar';
   view.showIdle();
   view.showLevel(null);
+}
+
+/**
+ * Abre el micrófono elegido. Si ya no está conectado (por ejemplo, desenchufaste
+ * el micrófono USB), vuelve al predeterminado y lo recuerda.
+ */
+async function openSelectedMicrophone() {
+  try {
+    return await startMicrophone({ deviceId: selectedMicId });
+  } catch (error) {
+    const deviceMissing = ['OverconstrainedError', 'NotFoundError'].includes(error?.name);
+    if (!selectedMicId || !deviceMissing) throw error;
+    selectedMicId = '';
+    localStorage.setItem(MIC_STORAGE_KEY, '');
+    return startMicrophone();
+  }
 }
 
 function describeMicError(error) {

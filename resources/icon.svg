@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Ícono de Canto: el medidor del afinador con la aguja en "afinado",
+       sobre una línea de voz como la del piano roll. Colores de la app. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#222a33"/>
+      <stop offset="1" stop-color="#101418"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)"/>
+
+  <!-- Arco del medidor (de -60° a +60°), centro en (256, 330), radio 180 -->
+  <path d="M 100.1 240 A 180 180 0 0 1 411.9 240" fill="none" stroke="#2f3944"
+        stroke-width="36" stroke-linecap="round"/>
+  <!-- Zona "afinado" (±14°) -->
+  <path d="M 212.5 155.3 A 180 180 0 0 1 299.5 155.3" fill="none" stroke="#3ccf7a"
+        stroke-width="36"/>
+  <!-- Marcas de "alto" y "bajo" en los extremos -->
+  <circle cx="100.1" cy="240" r="18" fill="#f2a33a"/>
+  <circle cx="411.9" cy="240" r="18" fill="#f2a33a"/>
+
+  <!-- Aguja apuntando al centro -->
+  <line x1="256" y1="330" x2="256" y2="128" stroke="#e8ecef" stroke-width="16"
+        stroke-linecap="round"/>
+  <circle cx="256" cy="330" r="30" fill="#e8ecef"/>
+  <circle cx="256" cy="330" r="12" fill="#101418"/>
+
+  <!-- Línea de voz: sube y se estabiliza en la nota -->
+  <path d="M 96 428 C 140 428 150 396 186 396 C 222 396 226 410 262 410 C 300 410 304 400 340 400 L 416 400"
+        fill="none" stroke="#3ccf7a" stroke-width="16" stroke-linecap="round"
+        stroke-linejoin="round"/>
+</svg>

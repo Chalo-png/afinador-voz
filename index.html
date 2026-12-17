@@ -10,7 +10,13 @@
       <h1>Afinador de voz</h1>
       <section id="tuner"></section>
       <canvas id="roll" class="roll" aria-label="Historial de notas cantadas"></canvas>
-      <button id="toggle" type="button">Empezar</button>
+      <div class="controls">
+        <label class="mic-select">
+          <span>Micrófono</span>
+          <select id="mic-select"></select>
+        </label>
+        <button id="toggle" type="button">Empezar</button>
+      </div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -246,3 +246,37 @@ button:disabled {
   opacity: 0.5;
   cursor: wait;
 }
+
+/* ---------- Controles: selector de micrófono + botón ---------- */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.mic-select {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.mic-select select {
+  max-width: 22rem;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid #2f3944;
+  border-radius: 8px;
+  text-overflow: ellipsis;
+}
+
+.mic-select select:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
